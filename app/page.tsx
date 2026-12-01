@@ -17,7 +17,7 @@ export default function Page() {
       </p>
       <div className="mt-14 grid gap-8 text-lg/8 text-neutral-600 sm:mt-20 md:grid-cols-3 md:gap-10 lg:gap-14 dark:text-neutral-400">
         <p className="border-t border-neutral-900 pt-5 dark:border-neutral-100">
-          I work at <b className="font-semibold text-neutral-900 dark:text-neutral-100">Skymap Games</b>, where I’m part of the engineering team building the backend and infrastructure for an unannounced AAA game.
+          I work at <b className="font-semibold text-neutral-900 dark:text-neutral-100">Skymap Games</b>, where I build the backend systems and infrastructure for a new game based on one of the world’s biggest IPs.
         </p>
         <p className="border-t border-neutral-200 pt-5 dark:border-neutral-800">
           I’m into clean code, AI, distributed systems, and building things that actually work at scale. From backend to full-stack problem-solving, I like turning complex problems into real-world solutions.
