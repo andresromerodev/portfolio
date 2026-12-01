@@ -1,16 +1,16 @@
 ---
 title: 'Dedicated Game Server Hosting'
 publishedAt: '2024-08-08'
-summary: 'Deploy multiplayer games to the cloud.'
+summary: 'How to host a multiplayer Godot game on Kubernetes with Agones.'
 ---
 
-In this post, I’ll show you how to deploy a multiplayer game to the cloud. Feel free to jump to the [hands-on section](#hands-on) if you want to skip the theory and understand why I’m writing this post. Otherwise, feel free to continue reading from here!
+In this post, I’ll show you how to deploy a multiplayer game to the cloud. If you only want the tutorial, skip to the [hands-on section](#hands-on). Otherwise, here’s some background first.
 
 ## Understanding Dedicated Game Servers
 
-When I started working on games, one of the toughest concepts for me as a backend engineer was dedicated game servers. The confusion came because gameplay engineers often used “the server” to mean dedicated game servers, which was different from how I’d always understood “the server” in my developer career, where it referred exclusively to the backend.
+When I started working on games, dedicated game servers were one of the hardest concepts for me to grasp as a backend engineer. Part of the confusion was the word “server.” Gameplay engineers used it to mean the dedicated game server, while in my career “the server” had always meant the backend.
 
-However, in game development, these terms have distinct meanings. The backend serves as the platform that runs various social and online services to support a game’s multiplayer capabilities, such as authentication, account management, leaderboards, matchmaking, and more. In contrast, a dedicated game server functions as the authoritative source of game state. Clients send their actions to the server, which updates the game state periodically and sends the latest state back to clients for rendering on the screen.
+In game development, they’re two different things. The backend is the platform that runs the online services a multiplayer game needs, like authentication, accounts, leaderboards and matchmaking. A dedicated game server is the authority on the game state: clients send it their actions, it updates the state, and it sends the latest state back so each client can draw it on screen.
 
 <Image
   src="/images/client-server.png"
@@ -21,33 +21,33 @@ However, in game development, these terms have distinct meanings. The backend se
   className="next-image invert-on-dark"
 />
 
-When you begin developing a new multiplayer game as a backend engineer, you’re often responsible for orchestrating these dedicated servers. Services like matchmaking rely on interacting with these servers to host game matches. Essentially, these dedicated servers are headless processes written either in the same engine as the gameplay side of the game or in a separate language like Go or Node.js. These servers are designed to handle multiple concurrent player connections efficiently.
+As a backend engineer on a new multiplayer game, you’re often the one orchestrating these servers. Services like matchmaking talk to them to host matches. A dedicated server is a headless process, written either in the game’s engine or in a separate language like Go or Node.js, and built to handle many player connections at once.
 
-But more challenging than understanding the concept is putting it into practice. How can you learn all of this? That’s precisely what I aim to cover in this post, keeping it as beginner-friendly as possible for you.
+Understanding the concept is one thing. Putting it into practice is harder, and that’s what this post covers. I’ve tried to keep it beginner-friendly.
 
 ## Game Server Hosting Solutions
 
-When you Google game server hosting solutions, you’ll come across companies that employ any of the three approaches below.
+If you search for game server hosting, you’ll find companies using one of three approaches.
 
 ### Build Your Own Orchestrator
 
-Some game studios opt to create their own game server orchestrator using either their own hardware with cloud management software like OpenStack or base compute services from major cloud providers, such as EC2 in AWS or GCE in Google Cloud. This orchestrator acts as middleware responsible for allocating compute resources (CPU and memory) to scale either vertically or horizontally to manage the game server fleet.
+Some studios build their own game server orchestrator, either on their own hardware with software like OpenStack or on basic compute from a cloud provider, like EC2 on AWS or Compute Engine on Google Cloud. The orchestrator sits in the middle and allocates CPU and memory, scaling vertically or horizontally to manage the fleet of game servers.
 
-This approach is commonly seen with AAA games, a term informally used to classify video games with higher development and marketing budgets compared to other tiers of games.
+You mostly see this with AAA games, the informal label for games with the biggest development and marketing budgets.
 
 ### Use a Third-Party Service
 
-The approach that felt most familiar to me, coming from the web industry where you typically pay for dedicated compute power either on demand or upfront and receive a fully managed service in return, also applies in the game industry for game server hosting.
+This approach felt the most familiar to me. In web development, you pay for compute, on demand or upfront, and get a fully managed service in return. Game server hosting can work the same way.
 
-There are several options available where you can easily run your game servers. By interacting with an API, you can upload your game server builds, allocate resources, and spin up game server instances as needed. Additionally, these services provide an admin dashboard that allows you to manage everything through a user-friendly interface.
+You upload your game server builds through an API, allocate resources, and start servers as you need them. Most of these services also give you a dashboard to manage everything.
 
-Names like Multiplay, i3D.net, Edgegap, Hathora, and Amazon GameLift are notable in this space. While my experience primarily relates to these services, I won’t delve into specific recommendations in this post. But I encourage you to explore them yourself, as each offers different levels of optimization, pricing, scalability, and developer experience.
+Multiplay, i3D.net, Edgegap, Hathora and Amazon GameLift are some of the big names. Most of my experience is with services like these, but I won’t recommend one here. Each differs in performance, pricing, scaling and developer experience, so it’s worth trying them yourself.
 
-### Pick Up an Open Source Alternative (This Tutorial)
+### Use an Open Source Tool (This Tutorial)
 
-We all appreciate Open Source for its accessibility (no entry fees to get started) and the opportunity to contribute to projects we find interesting or enjoy, often supported by vibrant communities.
+Open source is free to start with, you can contribute to the tools you use, and the projects often have active communities behind them.
 
-In the game development realm, one standout open source tool is particularly noteworthy: Agones. It’s not only popular among the community but also battle-tested. Agones is described as “a dedicated game server scaling and orchestration platform that runs on Kubernetes.” In this post, I’ll demonstrate how you can harness Agones to host your multiplayer game.
+For game servers, the open source tool that stands out is Agones. It’s popular and battle-tested, and it describes itself as “a dedicated game server scaling and orchestration platform that runs on Kubernetes.” In this post, I’ll use Agones to host a multiplayer game.
 
 <Image
   src="/images/agones.png"
@@ -57,15 +57,15 @@ In the game development realm, one standout open source tool is particularly not
   className="next-image logo invert-on-dark"
 />
 
-## Hands On!
+## Hands-On
 
 ### Requirements
 
-- [Kubectl](https://kubernetes.io/docs/tasks/tools/) Kubernetes command-line tool.
-- [Helm](https://helm.sh/) package manager.
-- [Godot](https://godotengine.org/) game engine.
+- [kubectl](https://kubernetes.io/docs/tasks/tools/), the Kubernetes command-line tool.
+- [Helm](https://helm.sh/), the Kubernetes package manager.
+- [Godot](https://godotengine.org/), the game engine.
 
-Now, let’s dive in! Before we can use Agones to run our game, we need a game to work with. Since we’re embracing open source, we’ll use Godot for our game development. I’ll be using a straightforward game created by [FinePointCGI](https://www.youtube.com/@FinePointCGI), who, in my opinion, is one of the top content creators for Godot and multiplayer games out there.
+Before we can run anything on Agones, we need a game. Sticking with open source, we’ll use Godot. I’m using a simple game made by [FinePointCGI](https://www.youtube.com/@FinePointCGI), who I think is one of the best creators of Godot and multiplayer tutorials out there.
 
 <Image
   src="/images/game-preview.png"
@@ -75,11 +75,11 @@ Now, let’s dive in! Before we can use Agones to run our game, we need a game t
   className="next-image"
 />
 
-It is indeed a simple multiplayer game for two players, as you can see. The focus here is on hosting, so we won’t go into much detail about gameplay. Once connected, each player can control one character and fire their gun, with actions synchronized across both players’ screens.
+As you can see, it’s a simple two-player game. This post is about hosting, so I won’t go into the gameplay. Once connected, each player controls a character and can fire a gun, and every action is synced across both screens.
 
-I’ve forked the project and made a small change: instead of one player serving as the dedicated server, both players now connect to a remote server running on Agones.
+I forked the project and made one change: instead of one player acting as the server, both players now connect to a remote server running on Agones.
 
-You can find the repository here: [github.com/andresromerodev/godot-agones-multiplayer](https://github.com/andresromerodev/godot-agones-multiplayer). Feel free to download and run it using Godot!
+You can find the repository at [github.com/andresromerodev/godot-agones-multiplayer](https://github.com/andresromerodev/godot-agones-multiplayer). Download it and open it in Godot.
 
 <Image
   src="/images/lobby-screen.png"
@@ -89,28 +89,28 @@ You can find the repository here: [github.com/andresromerodev/godot-agones-multi
   className="next-image"
 />
 
-If you’re using a single computer, you’ll need to run two game clients simultaneously. To do this, launch the project and navigate to `Debug → Run Multiple Instances → Run 2 instances`.
+If you only have one computer, you’ll need to run two game clients at the same time. Open the project and go to `Debug → Run Multiple Instances → Run 2 instances`.
 
-As mentioned, I won’t cover the entire gameplay and networking aspects here. If you’re interested in learning more about these topics, I recommend watching this video tutorial: [youtube.com/watch/e0JLO_5UgQo](https://youtube.com/watch/e0JLO_5UgQo). Coding in Godot is often considered easier than in some other game engines.
+I won’t cover gameplay or networking here. If you want to learn about them, I recommend this video tutorial: [youtube.com/watch/e0JLO_5UgQo](https://youtube.com/watch/e0JLO_5UgQo).
 
-However, there are three sections of the code related to Agones that I want to explain. When dealing with game server hosting, it’s crucial to monitor running instances, their details such as IP and port, their health status, and readiness to accept player connections, among other functionalities. Agones achieves this through an SDK. For this example, we’ll use the Agones Community SDK for Godot, which you can find here: [github.com/AndreMicheletti/godot-agones-sdk](https://github.com/AndreMicheletti/godot-agones-sdk).
+There are three parts of the code related to Agones that are worth explaining, though. When you host game servers, you need to keep track of the running instances: their IP and port, whether they’re healthy, and whether they’re ready to accept players. Agones does this through an SDK. Here we’ll use the community Agones SDK for Godot: [github.com/AndreMicheletti/godot-agones-sdk](https://github.com/AndreMicheletti/godot-agones-sdk).
 
-Setting up the SDK is straightforward, and for our use case, we’ll need to call three functions: `start()`, `ready()`, and `health()`.
+Setting it up is simple, and we only need three functions: `start()`, `ready()` and `health()`.
 
 ### Starting the Agones SDK
 
-To ensure the SDK is initialized early enough, you should start it as soon as possible. The ideal place for this is in the `_ready()` function of Godot, which is called at the beginning of the game server process. This ensures that the SDK is ready to handle any subsequent SDK function calls effectively.
+Start the SDK as early as possible so it’s ready before any other SDK call. In Godot, the best place is the `_ready()` function, which runs when the game server process starts.
 
 ```gdscript
 func _ready():
-    AgonesSDK.start()
+	AgonesSDK.start()
 	if "--server" in OS.get_cmdline_args():
 		hostGame()
 ```
 
-### Report the Game Server as Ready
+### Reporting the Game Server as Ready
 
-Once the SDK is initialized and you’ve completed other initialization steps for your game, the final step should be to report your game server as “ready”. This action informs Agones that players can now connect to the match. To accomplish this, I’ve created a `hostGame()` function within the `MultiplayerController.gd` script. This function will notify Agones that the server is ready once it starts listening on the designated port.
+Once the SDK has started and your game has finished setting up, the last step is to report the server as “ready.” This tells Agones that players can now join. I do this in a `hostGame()` function in the `MultiplayerController.gd` script, which reports the server as ready once it’s listening on its port.
 
 ```gdscript
 func hostGame():
@@ -130,34 +130,34 @@ func hostGame():
 	print("Waiting For Players!")
 ```
 
-### Report the Game Server as Healthy
+### Reporting the Game Server as Healthy
 
-To effectively manage game servers at scale, it’s crucial for each instance to regularly report its health status. The `health()` function provided by the Agones SDK is used for this purpose. Since reporting health should be continuous, the best approach is to implement this within the `_process()` function in Godot. This function is called every frame, ensuring that health status updates are frequent and timely.
+To manage game servers at scale, each one has to report its health regularly with the SDK’s `health()` function. Since this needs to keep happening for as long as the server runs, I put it in Godot’s `_process()` function, which runs every frame, and send a health report every 60 seconds.
 
 ```gdscript
-var elapsed_time = 0.0  # Variable to track the elapsed time
+var elapsed_time = 0.0  # Time since the last health report
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
+# Called every frame. 'delta' is the time since the previous frame.
 func _process(delta):
 	if peer:
-		elapsed_time += delta  # Increment the elapsed time by the time since the last frame
+		elapsed_time += delta
 
-		if elapsed_time >= 60.0:  # Check if 60 seconds have passed
+		if elapsed_time >= 60.0:  # Report health every 60 seconds
 			AgonesSDK.health()
 			elapsed_time = 0.0
 ```
 
-Great! Now let’s delve into Agones and Kubernetes!
+Now let’s set up Agones and Kubernetes.
 
 ## Running Agones
 
-As I’m aiming to keep this post as simple as possible, I’m going to choose DigitalOcean as our infrastructure provider. They offer a fully managed Kubernetes service, which makes it straightforward to spin up new clusters and nodes.
+To keep things simple, I’m using DigitalOcean as the infrastructure provider. Its managed Kubernetes service makes it easy to create clusters and nodes.
 
-Before we dive deeper, if you’re new to Kubernetes, I recommend reading [this guide](https://www.cncf.io/phippy/the-childrens-illustrated-guide-to-kubernetes/). It explains Kubernetes in a simple manner and should give you a basic understanding of what we’ll be doing.
+If you’re new to Kubernetes, start with [this guide](https://www.cncf.io/phippy/the-childrens-illustrated-guide-to-kubernetes/). It explains Kubernetes in simple terms and covers enough for what we’ll do here.
 
-So, let’s set up a cluster in DigitalOcean. Feel free to sign up; they provide $200 in entry credit for new members, which should be sufficient for our tests.
+Let’s create a cluster in DigitalOcean. New accounts get $200 in credit, which is more than enough for this tutorial.
 
-1. Navigate to the Kubernetes section and click on “Create.” You’ll be prompted to enter various configurations for your cluster. Most defaults should work fine, but ensure your instance is configured with at least 4GB of RAM and 2 vCPUs. For this example, one node should suffice.
+1. Go to the Kubernetes section and click “Create.” Most of the defaults are fine, but make sure the node has at least 4 GB of RAM and 2 vCPUs. One node is enough for this example.
 
    <Image
      src="/images/digital-ocean-cluster-size.png"
@@ -167,7 +167,7 @@ So, let’s set up a cluster in DigitalOcean. Feel free to sign up; they provide
      className="next-image"
    />
 
-2. Once your cluster is fully provisioned, it will take between 2 and 4 minutes to start. Once it’s ready, you’ll see it running and available for use.
+2. The cluster takes 2 to 4 minutes to start. When it’s ready, you’ll see it running.
 
    <Image
      src="/images/digital-ocean-cluster-deployed.png"
@@ -177,18 +177,18 @@ So, let’s set up a cluster in DigitalOcean. Feel free to sign up; they provide
      className="next-image"
    />
 
-3. Click on `Actions → Download Config` in your DigitalOcean Kubernetes dashboard. Name the downloaded file whatever you prefer (e.g., `digital-ocean.yaml`) and save it in a folder that you’ll remember for future reference.
+3. In the cluster dashboard, click `Actions → Download Config` and save the file somewhere you’ll remember, for example as `digital-ocean.yaml`.
 
-4. Open a terminal and set the `KUBECONFIG` environment variable to point to the path where you downloaded the kubeconfig file.
+4. Open a terminal and set the `KUBECONFIG` environment variable to the path of that file.
 
    ```bash
-   # Windows
-   set KUBECONFIG "C:\path\to\your\kubeconfig.yaml"
-   # Linux/MacOS
+   # Windows (Command Prompt)
+   set KUBECONFIG=C:\path\to\your\kubeconfig.yaml
+   # Linux/macOS
    export KUBECONFIG=/path/to/your/kubeconfig.yaml
    ```
 
-5. After setting the `KUBECONFIG` environment variable, you should relaunch your terminal for the changes to take effect. Once you’ve relaunched, you can run the following command to ensure you’re connected to the cluster:
+5. In the same terminal, check that you’re connected to the cluster:
 
    ```console
    $ kubectl get nodes
@@ -196,7 +196,7 @@ So, let’s set up a cluster in DigitalOcean. Feel free to sign up; they provide
    pool-3a573me0i-bnc3y   Ready    <none>   63m   v1.30.2
    ```
 
-6. Let’s install Agones using Helm.
+6. Install Agones with Helm:
 
    ```bash
    helm repo add agones https://agones.dev/chart/stable
@@ -204,10 +204,9 @@ So, let’s set up a cluster in DigitalOcean. Feel free to sign up; they provide
    helm install agones-release --namespace agones-system --create-namespace agones/agones
    ```
 
-7. You’ll see the Agones services come up. Wait until they are all ready.
+7. Wait until all the Agones pods are running:
 
    ```console
-   andre@xps MINGW64 ~
    $ kubectl get pods -A
    NAMESPACE       NAME                                 READY   STATUS    RESTARTS   AGE
    agones-system   agones-allocator-75cb8cbc79-6jw7c    1/1     Running   0          1m
@@ -216,7 +215,7 @@ So, let’s set up a cluster in DigitalOcean. Feel free to sign up; they provide
    agones-system   agones-ping-7786b574cd-68q6c         1/1     Running   0          1m
    ```
 
-8. Last but not least, you need to open the cluster firewall in DigitalOcean to allow UDP connections to your game servers. To do that, go to `Networking → Firewalls` and select the appropriate non-public firewall. You should see an “Inbound Rules” section; add a new “All UDP” rule and ensure it allows all IPv4 and IPv6 clients. This allows players from around the world to connect to your servers if necessary.
+8. Finally, open the cluster firewall so players can reach your game servers over UDP. Go to `Networking → Firewalls` and select the cluster’s non-public firewall. Under “Inbound Rules,” add an “All UDP” rule that allows all IPv4 and IPv6 sources.
 
    <Image
      src="/images/inbound-rules.png"
@@ -226,13 +225,13 @@ So, let’s set up a cluster in DigitalOcean. Feel free to sign up; they provide
      className="next-image"
    />
 
-And that should be all; our cluster is fully set up and running Agones. That wasn’t difficult, right?
+That’s it: the cluster is set up and running Agones.
 
 ## Building the Game Server
 
-Okay, we have our game and our cluster set up for hosting. But how do we run the game on the cluster? Since we are using Kubernetes, we’ll package our game servers as Docker images.
+We have a game and a cluster. To run the game on the cluster, we’ll package the game server as a Docker image, since that’s what Kubernetes runs.
 
-I’ve included a Docker image in the repo that uses CentOS as a base image.
+The repo includes a Dockerfile that uses CentOS as its base image.
 
 ```dockerfile
 FROM centos:latest
@@ -270,27 +269,28 @@ COPY game.pck .
 CMD ["/usr/local/bin/godot", "--headless", "--main-pack", "./game.pck", "--server"]
 ```
 
-It installs Godot and runs a `game.pck`; this file is the dedicated game server. I’m including the `.pck` in the repo. I admit that the Dockerfile could be improved so that the `.pck` is generated as part of the Docker build process, eliminating the need for manual action. However, if you want to make modifications to the project, feel free to modify the code and rebuild the dedicated server from `Godot → Project → Export → Linux → Export PCK/ZIP`.
+It installs Godot and runs `game.pck`, which is the dedicated game server. I included the `.pck` in the repo. The Dockerfile could be better here: ideally it would build the `.pck` itself instead of relying on a manual export. For now, if you change the project, re-export the server in Godot from `Project → Export → Linux → Export PCK/ZIP`.
 
-Once you have the updated `.pck`, you can build the Docker image with:
-
-```bash
-docker build --pull --rm -f "dockerfile" -t godotagonesmultiplayer:latest "." 
-```
-
-## Creating a Public Registry and Submitting the Server Image
-
-Now, to use our image, we need to store it somewhere. To keep things simple, we’re going to create a public Docker registry. You can sign up for an account on [Docker Hub](https://hub.docker.com/_/registry). I’ve named my repo `godotagonesmultiplayer`, and you can find it at [hub.docker.com/godotagonesmultiplayer](https://hub.docker.com/repository/docker/andresromerodev/godotagonesmultiplayer/general).
-
-For the purposes of this tutorial, we’ll tag the image as “latest” and then upload it to our registry. You can do this by running the command below:
+Once you have the updated `.pck`, build the Docker image:
 
 ```bash
-docker image push docker.io/YOURUSERNAME/godotagonesmultiplayer:latest 
+docker build --pull --rm -f "dockerfile" -t godotagonesmultiplayer:latest "."
 ```
 
-## How to Start a Game Server
+## Pushing the Image to a Public Registry
 
-At this point, you should have the two main pieces: 1) Agones and 2) an image for your game server. Now, we need to instruct Agones on how to run the game server image. For this, we are going to create a Kubernetes manifest file. I’ve named mine `gameserver.yaml`. This manifest file tells Agones how the game server should run, specifying details such as CPU, memory, ports, and even rules for health checking.
+Kubernetes needs to pull the image from somewhere. To keep things simple, we’ll use a public repository on [Docker Hub](https://hub.docker.com/). Mine is called `godotagonesmultiplayer`, and you can find it [here](https://hub.docker.com/repository/docker/andresromerodev/godotagonesmultiplayer/general).
+
+For this tutorial, we’ll use the `latest` tag. Tag the image with your Docker Hub username and push it:
+
+```bash
+docker tag godotagonesmultiplayer:latest docker.io/YOURUSERNAME/godotagonesmultiplayer:latest
+docker image push docker.io/YOURUSERNAME/godotagonesmultiplayer:latest
+```
+
+## Starting a Game Server
+
+You now have the two main pieces: Agones and a game server image. Next, Agones needs to know how to run that image. You tell it with a Kubernetes manifest, which I named `gameserver.yaml`. It sets the ports, health checks, CPU and memory for the game server.
 
 ```yaml
 apiVersion: agones.dev/v1
@@ -321,34 +321,33 @@ spec:
           imagePullPolicy: Always
           resources:
             requests:
-              cpu: "1"       # Request up to 1 CPU core
-              memory: "1Gi"  # Request up to 1 GB memory
+              cpu: "1"       # Reserve 1 CPU core
+              memory: "1Gi"  # Reserve 1 GB of memory
             limits:
-              cpu: "4"       # Limit to 4 CPU cores
-              memory: "8Gi"  # Limit to 8 GB memory
+              cpu: "4"       # Use at most 4 CPU cores
+              memory: "8Gi"  # Use at most 8 GB of memory
 ```
 
-These are just some of the things you can configure. For more advanced use cases, I recommend checking out the [official Agones docs](https://agones.dev/site/). The goal of this tutorial is to help you deploy your first game server without delving too deeply into Agones’ advanced concepts, but I encourage you to learn more as you complete this tutorial.
+These are only a few of the settings you can change. For more advanced setups, see the [official Agones docs](https://agones.dev/site/). This tutorial is about getting your first game server running, so I’ve left out the advanced concepts, but they’re worth learning next.
 
-Now, let’s run a game server. Open the terminal and run:
+Now start a game server:
 
 ```bash
 kubectl create -f https://raw.githubusercontent.com/YOURUSERNAME/godot-agones-multiplayer/main/gameserver.yaml
 ```
 
-Verify that the server has started and is running:
+Check that it’s running:
 
 ```console
-kubectl get gameservers
+$ kubectl get gameservers
 NAME                            STATE   ADDRESS          PORT   NODE                   AGE
 multiplayer-game-server-gg79v   Ready   68.183.121.179   7459   pool-3a573me0i-bnc3y   16s
 ```
 
-If you’re curious, you can check the server logs. You should see two API calls from the server to Agones: the “report ready” call and the health call to indicate the server is healthy. The health call will repeat every 60 seconds to keep the server running.
+You can also check the server logs. You should see two calls from the server to Agones: one reporting it as ready, and one reporting it as healthy. The health report repeats every 60 seconds to keep the server alive.
 
 ```console
-kubectl logs multiplayer-game-server-gg79v -c multiplayer-game-server
-
+$ kubectl logs multiplayer-game-server-gg79v -c multiplayer-game-server
 Godot Engine v4.2.2.stable.official.15073afe3 - https://godotengine.org
 [AGONES] SDK STARTING UP... PORT FOUND: 9358
 [AGONES] POST /ready
@@ -358,9 +357,9 @@ Waiting For Players!
 [AGONES] POST /health
 ```
 
-## Time to Play! Connecting to the Server
+## Connecting to the Server
 
-Finally, let’s connect and play! If you haven’t already, run 2 instances of the game using Godot. Alternatively, you can generate a client build for Windows, Mac, or Linux using the same Export process we used for the game server. Once the clients are launched, you’ll want to enter the IP and port displayed after running `kubectl get gameservers`.
+Now let’s connect and play. Run two instances of the game in Godot, or export a client build for Windows, Mac or Linux the same way we exported the server. In each client, enter the IP and port shown by `kubectl get gameservers`.
 
 <Image
   src="/images/time-to-play.png"
@@ -370,15 +369,15 @@ Finally, let’s connect and play! If you haven’t already, run 2 instances of 
   className="next-image"
 />
 
-Click “Join” for both players. You should see new logs in the server:
+Click “Join” on both clients, and you’ll see new lines in the server logs:
 
 ```console
-kubectl logs multiplayer-game-server-gg79v -c multiplayer-game-server
+$ kubectl logs multiplayer-game-server-gg79v -c multiplayer-game-server
 Player Connected 67851921
 Player Connected 231925406
 ```
 
-Now, pick one of the two clients as the leader and click on “Start Game,” and voilà! You can start playing! :)
+Then pick one client as the leader and click “Start Game.” You’re now playing on a game server running in the cloud.
 
 <Image
   src="/images/in-game.png"
@@ -388,10 +387,10 @@ Now, pick one of the two clients as the leader and click on “Start Game,” an
   className="next-image"
 />
 
-Not the best game, I know, and you probably noticed there is no win condition other than falling off the platform, lol. But the idea is to help you understand the concepts around dedicated game servers rather than focusing on gameplay.
+It’s not much of a game, and the only way to lose is to fall off the platform. But the point was to understand dedicated game servers, not to build great gameplay.
 
 ## Closing Comments
 
-I know Kubernetes can be a challenging topic, especially for beginners. It might have caused you a headache, or maybe you’ve become even more curious and want to keep learning! Either way, feel free to reach out with questions. I’m just one ping away from you on LinkedIn or Twitter (X), and all DMs are welcome! I hope you enjoyed it.
+Kubernetes can be a lot to take in, especially if you’re new to it. If you have questions, reach out to me on LinkedIn or X.
 
 Thanks for reading!
