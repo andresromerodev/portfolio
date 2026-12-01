@@ -23,7 +23,7 @@ export default function Page() {
           I’m into clean code, AI, distributed systems, and building things that actually work at scale. I like turning complex problems into real-world solutions.
         </p>
         <p className="border-t border-neutral-200 pt-5 dark:border-neutral-800">
-          This blog is where I share what I’ve learned, what I’m working on, and sometimes just what I find interesting in tech and games.
+          This blog is where I share what I learn, what I’m working on, and sometimes just what I find interesting in tech and games.
           Take a look around, and if something sparks an idea, let’s connect.
         </p>
       </div>
