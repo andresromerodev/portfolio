@@ -20,7 +20,7 @@ export default function Page() {
           I work at <b className="font-semibold text-neutral-900 dark:text-neutral-100">Skymap Games</b>, where I build the backend systems and infrastructure for a new game based on one of the world’s biggest IPs.
         </p>
         <p className="border-t border-neutral-200 pt-5 dark:border-neutral-800">
-          I’m into clean code, AI, distributed systems, and building things that actually work at scale. From backend to full-stack problem-solving, I like turning complex problems into real-world solutions.
+          I’m into clean code, AI, distributed systems, and building things that actually work at scale. I like turning complex problems into real-world solutions.
         </p>
         <p className="border-t border-neutral-200 pt-5 dark:border-neutral-800">
           This blog is where I share what I’ve learned, what I’m working on, and sometimes just what I find interesting in tech and games.
