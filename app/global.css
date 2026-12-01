@@ -324,6 +324,64 @@ table {
 }
 
 /*
+ * "Costa Rica" on the home page, painted in the flag's colors and flowing
+ * sideways. Light mode drops the white stripe (it would vanish on white);
+ * dark mode uses brighter blue and red so they read on black.
+ */
+.costa-rica {
+  --cr-gradient: linear-gradient(
+    90deg,
+    #002b7f,
+    #ce1126,
+    #002b7f,
+    #ce1126,
+    #002b7f
+  );
+  /* Fallback where text clipping is unsupported */
+  color: #002b7f;
+}
+
+@media (prefers-color-scheme: dark) {
+  .costa-rica {
+    --cr-gradient: linear-gradient(
+      90deg,
+      #6b9bff,
+      #fafafa,
+      #ff4d5e,
+      #fafafa,
+      #6b9bff
+    );
+    color: #6b9bff;
+  }
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .costa-rica {
+    background-image: var(--cr-gradient);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    /* If the words wrap, each line gets the full gradient */
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+}
+
+@keyframes costa-rica-flow {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .costa-rica {
+    animation: costa-rica-flow 6s linear infinite;
+  }
+}
+
+/*
  * .enter fades an element up on mount; children of .stagger do the same one
  * after another. Set --enter-delay on an element to start it later.
  */

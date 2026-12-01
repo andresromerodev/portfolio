@@ -13,7 +13,7 @@ export default function Page() {
         Andresromero.dev
       </h1>
       <p className="mt-10 max-w-4xl text-3xl/tight font-medium tracking-tight text-neutral-900 sm:mt-14 sm:text-4xl/tight lg:text-5xl/[1.1] dark:text-neutral-100">
-        Hey, I’m Andrés, a software engineer from Costa Rica.
+        Hey, I’m Andrés, a software engineer from <span className="costa-rica">Costa Rica</span>.
       </p>
       <div className="mt-14 grid gap-8 text-lg/8 text-neutral-600 sm:mt-20 md:grid-cols-3 md:gap-10 lg:gap-14 dark:text-neutral-400">
         <p className="border-t border-neutral-900 pt-5 dark:border-neutral-100">
