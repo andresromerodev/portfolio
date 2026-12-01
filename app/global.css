@@ -14,33 +14,31 @@
   color: #fefefe;
 }
 
-/* Code stays in the site's neutral ink; only comments step back */
 :root {
-  --sh-class: #171717;
-  --sh-identifier: #262626;
-  --sh-sign: #737373;
-  --sh-string: #525252;
-  --sh-keyword: #0a0a0a;
-  --sh-comment: #737373;
-  --sh-jsxliterals: #262626;
-  --sh-property: #404040;
-  --sh-entity: #404040;
   /* Selection blue, darkened just enough for 3:1 contrast on white */
   --focus-ring: #3b96e8;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --sh-class: #f5f5f5;
-    --sh-identifier: #e5e5e5;
-    --sh-sign: #a3a3a3;
-    --sh-string: #d4d4d4;
-    --sh-keyword: #fafafa;
-    --sh-comment: #a3a3a3;
-    --sh-jsxliterals: #e5e5e5;
-    --sh-property: #d4d4d4;
-    --sh-entity: #d4d4d4;
     --focus-ring: #47a3f3;
+  }
+}
+
+/*
+ * Syntax highlighting: Shiki writes both theme colors on every token as
+ * --shiki-light / --shiki-dark (see mdx.tsx); pick one per color scheme.
+ * The block background stays the site's own neutral surface.
+ */
+.shiki,
+.shiki span {
+  color: var(--shiki-light);
+}
+
+@media (prefers-color-scheme: dark) {
+  .shiki,
+  .shiki span {
+    color: var(--shiki-dark);
   }
 }
 
