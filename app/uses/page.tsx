@@ -55,10 +55,10 @@ export default function UsesPage() {
           <h2 className="mb-6 text-3xl/none font-semibold tracking-tighter sm:mb-8 sm:text-5xl/none">Software</h2>
           <ul className="enter-list uses-list">
             <li>
-              I use <a href="https://code.visualstudio.com/" target="_blank" rel="noopener noreferrer" className="link">VS Code (Copilot + Claude Sonnet 4)</a> for coding in TypeScript, Python, Go, and Terraform.
+              I use <a href="https://github.com/stablyai/orca" target="_blank" rel="noopener noreferrer" className="link">Orca</a> as my ADE (Agentic Development Environment) and <a href="https://claude.com/claude-code" target="_blank" rel="noopener noreferrer" className="link">Claude Code</a> as my AI harness for coding in TypeScript, Python, Go, and Terraform.
             </li>
             <li>
-              The <a href="https://github.com/microsoft/terminal" target="_blank" rel="noopener noreferrer" className="link">Windows Terminal</a> is my preferred terminal for its integration with WSL.
+              The <a href="https://github.com/microsoft/terminal" target="_blank" rel="noopener noreferrer" className="link">Windows Terminal</a> is my preferred terminal for its integration with WSL. Inside it, I run <a href="https://herdr.dev" target="_blank" rel="noopener noreferrer" className="link">Herdr</a> to manage my coding agents and <a href="https://github.com/jesseduffield/lazygit" target="_blank" rel="noopener noreferrer" className="link">Lazygit</a> for Git.
             </li>
             <li>
               When it comes to managing my TODOs and project notes, I rely on <a href="https://www.notion.so" target="_blank" rel="noopener noreferrer" className="link">Notion</a>.
