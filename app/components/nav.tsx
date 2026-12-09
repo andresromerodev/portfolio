@@ -40,7 +40,7 @@ export function Navbar() {
   }, [])
 
   return (
-    <aside className="enter mb-16 flex items-center justify-between border-b border-neutral-200 py-6 tracking-tight sm:mb-24 sm:py-8 dark:border-neutral-800">
+    <aside className="enter mb-8 flex items-center justify-between border-b border-neutral-200 py-4 tracking-tight sm:mb-24 sm:py-8 dark:border-neutral-800">
       <Link
         href="/"
         aria-label="Home"
