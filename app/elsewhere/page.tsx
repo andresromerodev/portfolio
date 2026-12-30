@@ -55,7 +55,7 @@ const items = [
     cta: 'See my profile',
     media: (
       <a
-        href="https://juegosdecostarica.com/"
+        href="https://juegosdecostarica.com/#personas/andres-romero"
         target="_blank"
         rel="noopener noreferrer"
         className="group relative self-start overflow-hidden rounded-xl"
