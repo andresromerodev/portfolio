@@ -15,6 +15,9 @@ const navItems = {
   '/blog': {
     name: 'Blog',
   },
+  '/elsewhere': {
+    name: 'Elsewhere',
+  },
   'https://andresromerodev.notion.site/Andr-s-Romero-1c7e5808a418431b8df0dd4fa63c25ba': {
     name: 'Resume',
   },
@@ -48,7 +51,8 @@ export function Navbar() {
       >
         {'</>'}
       </Link>
-      <nav className="-mx-2 flex flex-row gap-1 text-[15px] sm:-mr-3 sm:gap-2 sm:text-base" id="nav">
+      {/* Phones under 360px get smaller type so all five links fit on one line */}
+      <nav className="-mx-2 flex flex-row text-[13px] min-[22.5rem]:gap-1 min-[22.5rem]:text-[15px] sm:-mr-3 sm:gap-2 sm:text-base" id="nav">
         {Object.entries(navItems).map(([path, { name }]) => {
           let external = path.startsWith('http')
           let active = !external && isActive(pathname, path)
