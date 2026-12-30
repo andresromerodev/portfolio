@@ -26,7 +26,7 @@ export default function Page() {
         working on online games.
       </p>
       <p className="mt-6 border-t border-neutral-200 pt-5 text-lg/7 text-neutral-600 sm:mt-20 sm:pt-7 sm:text-xl/8 lg:pr-80 dark:border-neutral-800 dark:text-neutral-400">
-        <b className="font-semibold text-neutral-900 dark:text-neutral-100">My mission</b> is to help studios close the gap between the high-quality multiplayer games they want to make and the tools and systems they have today. I want them to be able to design, build, ship and run amazing games at scale, the kind people remember for years. Before games, I had a good time working on AI, IoT and cybersecurity, and now I bring all of that knowledge to help studios ship one of the highest forms of entertainment faster.
+        <b className="font-semibold text-neutral-900 dark:text-neutral-100">My mission</b> is to help studios close the gap between the high-quality multiplayer games they want to make and the tools and systems they have today. I want them to be able to design, build, ship and run amazing games at scale, the kind people remember for years.
       </p>
       <Specialties />
       <h2 className="mt-24 mb-8 text-4xl/none font-semibold tracking-tighter sm:mt-36 sm:mb-12 sm:text-6xl/none lg:text-7xl/none">
