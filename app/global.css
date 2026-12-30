@@ -322,7 +322,7 @@ table {
 }
 
 /*
- * "Costa Rica" on the home page, painted in the flag's colors and flowing
+ * "Costa Rican" on the home page, painted in the flag's colors and flowing
  * sideways. Light mode drops the white stripe (it would vanish on white);
  * dark mode uses brighter blue and red so they read on black.
  */
@@ -377,6 +377,15 @@ table {
   .costa-rica {
     animation: costa-rica-flow 6s linear infinite;
   }
+}
+
+/* Clips the rotating word to its own line, softening the top and bottom edges.
+   The padding leaves room for descenders; the margin cancels it out of the layout */
+.word-carousel {
+  padding-block: 0.15em;
+  margin-block: -0.15em;
+  -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
 }
 
 /*
