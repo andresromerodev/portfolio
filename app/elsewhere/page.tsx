@@ -50,7 +50,7 @@ const items = [
     label: 'Directory',
     title: 'Juegos de Costa Rica',
     description:
-      'An archive of the games made in Costa Rica and the people behind them. I’m in there with the few of us who have worked on games for studios abroad, in my case on backend and infrastructure.',
+      'An archive of the games made in Costa Rica and the people behind them. In a country of five million people, it lists 10 of us with an international career in games, and I’m the only one on the backend and infrastructure side.',
     href: 'https://juegosdecostarica.com/#personas/andres-romero',
     cta: 'See my profile',
     media: (
